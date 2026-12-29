@@ -1,0 +1,230 @@
+<Window x:Class="LegionPad.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LegionPad"
+        Width="560" Height="760" MinWidth="460" MinHeight="520"
+        Background="{StaticResource Bg}"
+        Foreground="{StaticResource Fg}"
+        WindowStartupLocation="CenterScreen">
+
+    <DockPanel Margin="16">
+
+        <!-- ===== header / live status ===== -->
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="LegionPad" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="PS4 controller emulation for the Legion Go" Foreground="{StaticResource Dim}" Margin="0,0,0,8" />
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Controller" Foreground="{StaticResource Dim}" Margin="0,2,12,2" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TxtController" TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="1" Text="Mode" Foreground="{StaticResource Dim}" Margin="0,2,12,2" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="TxtMode" FontWeight="SemiBold" />
+
+                    <TextBlock Grid.Row="2" Text="PS4 controller" Foreground="{StaticResource Dim}" Margin="0,2,12,2" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TxtDs4" TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="3" Text="DSU server" Foreground="{StaticResource Dim}" Margin="0,2,12,2" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="TxtDsu" TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="4" Text="Device hiding" Foreground="{StaticResource Dim}" Margin="0,2,12,2" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TxtHide" TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="5" Text="Motion" Foreground="{StaticResource Dim}" Margin="0,2,12,2" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="TxtMotion" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- ===== tabs ===== -->
+        <TabControl x:Name="Tabs" Background="{StaticResource Bg}" BorderThickness="0" Margin="0,4,0,0">
+
+            <!--  options  -->
+            <TabItem Header="Options" FontSize="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource Bg}" TextElement.Foreground="{StaticResource Fg}">
+                    <StackPanel Margin="4,0,8,8">
+
+                        <TextBlock Style="{StaticResource Header}" Text="OUTPUT" />
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkDs4" Content="Emulate a PS4 controller (DualShock 4)" Click="Option_Changed" />
+                                <CheckBox x:Name="ChkHide" Content="Hide the physical controller from games" Click="ChkHide_Click" />
+                                <TextBlock Text="Legion Space and LegionPad still see it." Foreground="{StaticResource Dim}" FontSize="12" Margin="22,0,0,4" />
+                                <CheckBox x:Name="ChkTouchDs4" Content="Send the touchpad to the PS4 touchpad" Click="Option_Changed" Margin="0,6,0,0" />
+                                <TextBlock Text="LegionPad no longer changes the touchpad mouse: turn the mouse on or off in Legion Space. Touch and tap can also be mapped in Button mapping."
+                                           Foreground="{StaticResource Dim}" FontSize="12" Margin="22,0,0,4" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Header}" Text="LEGION SPACE" />
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkPauseLs" Content="Pause PS4 and keyboard output while Legion Space is in front" Click="Option_Changed" />
+                                <CheckBox x:Name="ChkPauseMenu" Content="Also pause while the Legion Space quick menu is open" Click="Option_Changed" Margin="22,2,0,0" />
+                                <CheckBox x:Name="ChkLegionGuard" Content="Keep Legion L/R shortcuts away from games" Click="Option_Changed" Margin="0,6,0,0" />
+                                <TextBlock Text="Legion L/R + another button (e.g. Legion L + B) goes to Legion Space only. A Legion button pressed alone still sends its mapping: a tap when released, held after a moment."
+                                           Foreground="{StaticResource Dim}" FontSize="12" Margin="22,0,0,4" TextWrapping="Wrap" />
+                                <CheckBox x:Name="ChkWakeGyro" Content="Wake the controller gyros at start (Lenovo driver call)" Click="Option_Changed" Margin="0,6,0,0" />
+                                <TextBlock Text="Sends what Legion Space sends to switch the gyros on, attached or detached, and again on reconnect."
+                                           Foreground="{StaticResource Dim}" FontSize="12" Margin="22,0,0,4" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Header}" Text="MOTION (AUTOMATIC)" />
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Dim}" FontSize="12" Margin="0,0,0,8"
+                                           Text="Controllers attached: body gyro → PS4 gyro and DSU slot 0.&#x0a;Controllers detached: left controller → DSU slot 0, right controller → DSU slot 1." />
+
+                                <CheckBox x:Name="ChkDsu" Content="DSU motion server for emulators (Ryujinx, Cemu, Dolphin)" Click="Option_Changed" />
+                                <StackPanel Orientation="Horizontal" Margin="22,2,0,6">
+                                    <TextBlock Text="Port" Margin="0,0,8,0" />
+                                    <TextBox x:Name="TxtPort" Width="90" LostFocus="TxtPort_LostFocus" />
+                                    <TextBlock Text="(default 26760)" Foreground="{StaticResource Dim}" FontSize="12" Margin="8,0,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6">
+                                    <TextBlock Text="PS4 gyro when detached:" Margin="0,0,8,0" />
+                                    <ComboBox x:Name="CmbSide" Width="140" SelectionChanged="Option_Changed">
+                                        <ComboBoxItem Content="Left controller" />
+                                        <ComboBoxItem Content="Right controller" />
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button x:Name="BtnCalibrate" Content="Calibrate gyro" Click="BtnCalibrate_Click" />
+                                    <TextBlock Text="Lay the device and controllers still, then click (2 s)." Foreground="{StaticResource Dim}"
+                                               FontSize="12" Margin="10,0,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Header}" Text="GYRO DIRECTION FIX" />
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Dim}" FontSize="12" Margin="0,0,0,6"
+                                           Text="If an axis turns the wrong way in a game or emulator, invert it here." />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Body gyro" Width="110" />
+                                    <CheckBox x:Name="ChkBodyPitch" Content="Invert pitch" Click="Option_Changed" Margin="0,6,16,6" />
+                                    <CheckBox x:Name="ChkBodyYaw" Content="Invert yaw" Click="Option_Changed" Margin="0,6,16,6" />
+                                    <CheckBox x:Name="ChkBodyRoll" Content="Invert roll" Click="Option_Changed" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Controllers" Width="110" />
+                                    <CheckBox x:Name="ChkPadPitch" Content="Invert pitch" Click="Option_Changed" Margin="0,6,16,6" />
+                                    <CheckBox x:Name="ChkPadYaw" Content="Invert yaw" Click="Option_Changed" Margin="0,6,16,6" />
+                                    <CheckBox x:Name="ChkPadRoll" Content="Invert roll" Click="Option_Changed" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Header}" Text="GYRO AIMING (GYRO → RIGHT STICK)" />
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                    <TextBlock Text="Mode" Width="90" />
+                                    <ComboBox x:Name="CmbGyroStick" Width="160" SelectionChanged="Option_Changed">
+                                        <ComboBoxItem Content="Off" />
+                                        <ComboBoxItem Content="Always on" />
+                                        <ComboBoxItem Content="While holding" />
+                                    </ComboBox>
+                                    <ComboBox x:Name="CmbHoldButton" Width="150" Margin="8,0,0,0" SelectionChanged="Option_Changed" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                    <TextBlock Text="Sensitivity" Width="90" />
+                                    <Slider x:Name="SldSens" Width="220" Minimum="0.2" Maximum="5" TickFrequency="0.1"
+                                            IsSnapToTickEnabled="True" ValueChanged="SldSens_ValueChanged" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="TxtSens" Margin="8,0,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="ChkInvertX" Content="Invert horizontal" Click="Option_Changed" Margin="0,6,24,6" />
+                                    <CheckBox x:Name="ChkInvertY" Content="Invert vertical" Click="Option_Changed" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Header}" Text="WINDOW" />
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkStartMin" Content="Start minimized to the system tray" Click="Option_Changed" />
+                                <CheckBox x:Name="ChkCloseTray" Content="Close button minimizes to the tray" Click="Option_Changed" />
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!--  mapping  -->
+            <TabItem Header="Button mapping" FontSize="14">
+                <DockPanel Background="{StaticResource Bg}" TextElement.Foreground="{StaticResource Fg}">
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="4,8,0,0">
+                        <Button Content="Reset to defaults" Click="BtnResetMapping_Click" />
+                        <TextBlock Text="Sticks and analog triggers always pass through." Foreground="{StaticResource Dim}"
+                                   FontSize="12" Margin="10,0,0,0" />
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="MappingList" Margin="4,4,8,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Card}" Padding="12,6" Margin="0,0,0,4">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="150" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Targets}"
+                                                      SelectedIndex="{Binding TargetIndex, Mode=TwoWay}" Margin="0,0,8,0" />
+                                            <TextBox Grid.Column="2" Text="{Binding KeyName, Mode=OneWay}" IsReadOnly="True"
+                                                     Visibility="{Binding KeyBoxVisibility}"
+                                                     ToolTip="Click, then press a key or a combo (e.g. Ctrl+Shift+Esc). Backspace clears the modifiers."
+                                                     PreviewKeyDown="KeyBox_PreviewKeyDown" Cursor="Hand" />
+                                            <ComboBox Grid.Column="2" ItemsSource="{Binding AlsoTargets}"
+                                                      SelectedIndex="{Binding AlsoIndex, Mode=TwoWay}"
+                                                      Visibility="{Binding AlsoVisibility}"
+                                                      ToolTip="Optional second PS4 button pressed at the same time (combo)" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <!--  diagnostics  -->
+            <TabItem Header="Diagnostics" FontSize="14">
+                <DockPanel Background="{StaticResource Bg}" TextElement.Foreground="{StaticResource Fg}">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Dim}" FontSize="12" Margin="4,8,4,8"
+                               Text="Live data from the controller. To send a report log: detach the controllers, click Record, then move both controllers and touch the touchpad for 3 seconds. The file lands on your Desktop." />
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,4,8">
+                        <Button Content="Record 3 s report log" Click="BtnRecord_Click" />
+                        <Button Content="Controller init (like Handheld Companion)" Click="BtnHcInit_Click" Margin="8,0,0,0"
+                                ToolTip="Sends HC's controller reset + gyro enable. Resets controller settings made in Legion Space." />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,4,8">
+                        <Button Content="Wake gyros now" Click="BtnWake_Click" />
+                        <Button x:Name="BtnReadLenovo" Content="Read Lenovo gyro state" Click="BtnReadLenovo_Click" Margin="8,0,0,0"
+                                ToolTip="Asks the controllers (through Lenovo's driver) what gyro state they are in. Try it once after Legion Space has woken the gyros." />
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="TxtLenovo" FontFamily="Consolas" FontSize="12" Margin="4,0,4,8" TextWrapping="Wrap" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="TxtDiag" FontFamily="Consolas" FontSize="12" Margin="4" VerticalAlignment="Top" />
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

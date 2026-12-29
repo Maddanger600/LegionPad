@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>LegionPad</AssemblyName>
+    <RootNamespace>LegionPad</RootNamespace>
+    <Version>2.2.0</Version>
+    <!-- WinForms is only used for the tray icon; avoid ambiguous type names -->
+    <NoWarn>$(NoWarn);CA1416;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Same libraries Handheld Companion uses for virtual controllers and device hiding -->
+    <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
+    <PackageReference Include="Nefarius.Drivers.HidHide" Version="3.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Native hidapi from Handheld Companion: same HID read path => same report byte offsets -->
+    <None Include="Native\hidapi.dll" Link="hidapi.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Lenovo's controller library (shipped with Handheld Companion): used only to switch the controller gyros on -->
+    <!-- Not in this repository (Lenovo's file): build.bat fetches it from Handheld Companion's repository.
+         Without it LegionPad still runs; only the Lenovo gyro wake is skipped. -->
+    <None Include="Native\SapientiaUsb.dll" Link="SapientiaUsb.dll" Condition="Exists('Native\SapientiaUsb.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
