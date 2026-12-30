@@ -176,6 +176,9 @@ public partial class MainWindow : Window
         ChkPauseMenu.IsEnabled = _s.PauseInLegionSpace;
         ChkLegionGuard.IsChecked = _s.LegionShortcutGuard;
         ChkWakeGyro.IsChecked = _s.WakeGyrosWithLenovoDll;
+        ChkWakeLs.IsChecked = _s.WakeWithLegionSpace;
+        ChkCloseLs.IsChecked = _s.CloseLegionSpaceAfterWake;
+        ChkCloseLs.IsEnabled = _s.WakeWithLegionSpace;
         ChkDsu.IsChecked = _s.DsuEnabled;
         TxtPort.Text = _s.DsuPort.ToString();
         CmbSide.SelectedIndex = _s.DetachedDs4Gyro == GyroSide.Left ? 0 : 1;
@@ -209,6 +212,9 @@ public partial class MainWindow : Window
         _s.LegionShortcutGuard = ChkLegionGuard.IsChecked == true;
         bool wakeWasOff = !_s.WakeGyrosWithLenovoDll;
         _s.WakeGyrosWithLenovoDll = ChkWakeGyro.IsChecked == true;
+        _s.WakeWithLegionSpace = ChkWakeLs.IsChecked == true;
+        _s.CloseLegionSpaceAfterWake = ChkCloseLs.IsChecked == true;
+        ChkCloseLs.IsEnabled = _s.WakeWithLegionSpace;
         if (wakeWasOff && _s.WakeGyrosWithLenovoDll) _engine.WakeGyrosNow();
         _s.DetachedDs4Gyro = CmbSide.SelectedIndex == 0 ? GyroSide.Left : GyroSide.Right;
         _s.GyroToStick = (GyroStickMode)Math.Max(0, CmbGyroStick.SelectedIndex);

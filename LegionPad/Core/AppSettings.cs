@@ -41,6 +41,10 @@ public sealed class AppSettings
 
     /// <summary>Wake the controller gyros with Lenovo's SapientiaUsb.dll on start and reconnect.</summary>
     public bool WakeGyrosWithLenovoDll { get; set; } = true;
+    /// <summary>If the gyros stay silent, open Legion Space minimized until they stream.</summary>
+    public bool WakeWithLegionSpace { get; set; } = true;
+    public bool CloseLegionSpaceAfterWake { get; set; } = true;
+    public string LegionSpacePath { get; set; } = @"C:\Program Files\Lenovo\LegionSpace\LegionSpace.exe";
     /// <summary>The sensor-data value that last woke the gyros (1 or 2).</summary>
     public int GyroWakeValue { get; set; } = 1;
     public bool DsuEnabled { get; set; } = true;

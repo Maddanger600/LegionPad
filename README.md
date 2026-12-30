@@ -15,6 +15,14 @@ Report offsets, IMU axis conversion, Legion Go body-sensor axes, DS4 report form
 are based on Handheld Companion 0.29.3.1, so LegionPad is shared under the same license,
 **CC BY-NC-SA 4.0** (free to use, change and share, non-commercial, same license). See [CREDITS.md](CREDITS.md).
 
+## v2.4 changes
+
+- **Gyro wake that works on the 2025 controller firmware**: from USB captures of Legion Space, the controllers' motion is switched on by `05 00 04 10 <03 left | 04 right> 01` (Legion Space sends `… 02` while its own window is in front, and `… 01` when you leave it). LegionPad now sends this at start, on reconnect/attach/detach and every 2 s while a controller sends no motion, except while Legion Space is in front. Opening Legion Space is kept only as a last resort after 15 s.
+
+## v2.3 changes
+
+- **Gyro wake fallback**: the controller gyros only start once Legion Space's window opens, and switch off again when you sign out. If they're still silent 8 s after LegionPad's own wake, LegionPad opens Legion Space minimized, waits for motion, closes it again and gives the focus back. If closing it turns the gyros off, it leaves Legion Space open next time. Options → Legion Space; the result shows in Diagnostics.
+
 ## v2.2 changes
 
 - **Pause in Legion Space**: while Legion Space (or its quick menu) is in front, the PS4 controller goes neutral and mapped keys are released. Whatever you were holding when it closes is ignored until you let go, so the press that closes the menu doesn't reach the game.

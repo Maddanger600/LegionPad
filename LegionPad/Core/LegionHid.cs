@@ -370,6 +370,11 @@ public sealed class LegionHid : IDisposable
     /// sends in LegionGoTablet.Device_Inserted (EnableControllerGyro): enable + high-quality, per side.
     /// HC's factory-reset command is deliberately NOT sent (it would wipe Legion Space's settings).
     /// </summary>
+    /// <summary>
+    /// Set while Legion Space is in front: it switches the gyros off on purpose then, so don't fight it.
+    /// </summary>
+    public volatile bool HoldGyroOn;
+
     private void EnableControllerGyros()
     {
         if (_cmd == IntPtr.Zero) return;
@@ -380,11 +385,24 @@ public sealed class LegionHid : IDisposable
             Write(new byte[] { 0x05, 0x06, 0x6A, 0x07, (byte)idx, (byte)SensorDataValue, 0x01 }); // sensor data on
         }
 
+        if (!HoldGyroOn)
+        {
+            // 2025 firmware, captured from Legion Space (USBPcap): this is what it sends when you
+            // leave its window, and each controller's motion data starts ~10 ms after "04 10 <side> 01".
+            // Legion Space sends "04 10 <side> 02" (motion off) while its own window is in front.
+            Write(new byte[] { 0x05, 0x00, 0x04, 0x12, 0x00, 0x02 });
+            Write(new byte[] { 0x05, 0x00, 0x04, 0x10, (byte)LeftJoyconIndex, 0x01 });   // left motion on
+            Write(new byte[] { 0x05, 0x00, 0x04, 0x10, (byte)RightJoyconIndex, 0x01 });  // right motion on
+            Write(new byte[] { 0x05, 0x00, 0x04, 0x0F, 0x00, 0x01 });
+            NewWakeCount++;
+        }
+
         _lastGyroEnableMs = _clock.ElapsedMilliseconds;
         GyroEnableCount++;
     }
 
     public int GyroEnableCount { get; private set; }
+    public int NewWakeCount { get; private set; }
     private long[] _retryAt = System.Array.Empty<long>();
     private int _retryIdx;
 

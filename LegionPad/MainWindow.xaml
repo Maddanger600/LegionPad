@@ -76,6 +76,8 @@
                                 <CheckBox x:Name="ChkWakeGyro" Content="Wake the controller gyros at start (Lenovo driver call)" Click="Option_Changed" Margin="0,6,0,0" />
                                 <TextBlock Text="Sends what Legion Space sends to switch the gyros on, attached or detached, and again on reconnect."
                                            Foreground="{StaticResource Dim}" FontSize="12" Margin="22,0,0,4" TextWrapping="Wrap" />
+                                <CheckBox x:Name="ChkWakeLs" Content="If the gyros stay off, open Legion Space minimized to wake them" Click="Option_Changed" Margin="0,6,0,0" />
+                                <CheckBox x:Name="ChkCloseLs" Content="Close Legion Space again once the gyros are on" Click="Option_Changed" Margin="22,2,0,4" />
                             </StackPanel>
                         </Border>
 

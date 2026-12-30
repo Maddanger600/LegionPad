@@ -124,6 +124,8 @@ public sealed class Engine : IDisposable
             $"Command interface: {_hid.CommandInterface}   last write {_hid.LastWriteResult} via {_hid.WriteMethod}   gyro-enable sent {_hid.GyroEnableCount}x\n" +
             $"Controller acks: gyro-enable {_hid.AckGyroEnable}, gyro-mode {_hid.AckGyroMode}, touchpad {_hid.AckTouchpad}   last {_hid.LastAck}\n" +
             $"Report log: {_hid.LastCaptureResult ?? "not recorded"}\n" +
+            $"Motion-on command (2025 firmware) sent {_hid.NewWakeCount}x\n" +
+            $"Legion Space wake: {LegionSpaceWake.Status}\n" +
             $"Lenovo gyro wake (SapientiaUsb.dll {(LenovoGyroWake.DllPresent ? "found" : "MISSING")}): {LenovoGyroWake.Status}   raw data value {_hid.SensorDataValue}\n" +
             $"Foreground app: {(_fgName.Length > 0 ? _fgName : "?")}   quick menu on screen: {(_menuVisible ? "yes" : "no")}   output paused: {(PauseStatus.Length > 0 ? PauseStatus : "no")}\n" +
             $"Legion L {_modL.State}  Legion R {_modR.State}   touchpad {(_lastTouch ? "touched" : "-")}\n" +
@@ -360,6 +362,7 @@ public sealed class Engine : IDisposable
 
         // ---- Legion Space friendliness: pause while it's on screen, swallow Legion L/R shortcuts ----
         UpdateForeground(s, nowMs);
+        _hid.HoldGyroOn = _fgPaused || _menuVisible; // Legion Space in front: it turns motion off itself
         bool paused = false;
         if (s.PauseInLegionSpace && _fgPaused) { paused = true; PauseStatus = "Legion Space in front (" + _fgName + ")"; }
         else if (s.PauseInLegionSpace && s.PauseWhenQuickMenuVisible && _menuVisible) { paused = true; PauseStatus = "Legion Space quick menu open"; }
@@ -487,7 +490,28 @@ public sealed class Engine : IDisposable
                 _hid.SensorDataValue = _wakeValueSent;
             }
             _imuSilentSinceMs = -1;
-            if (anyOnline) _wakeTries = 0;
+            if (anyOnline) { _wakeTries = 0; _lsTries = 0; }
+        }
+
+        _gyrosStreaming = anyOnline && !silent;
+        // did closing Legion Space switch the gyros off again? then leave it open next time
+        long closedAt = LegionSpaceWake.ClosedAtTicks;
+        if (_lsWokeThem && closedAt != 0)
+        {
+            long sinceClose = (Environment.TickCount64 - closedAt);
+            if (silent && sinceClose > 2000 && sinceClose < 15000) { _lsKeepOpen = true; _lsWokeThem = false; }
+            else if (sinceClose >= 15000) _lsWokeThem = false;
+        }
+
+        // fallback: open Legion Space (the only thing known to wake them) when our own wake didn't
+        if (s.WakeWithLegionSpace && silent && now - _imuSilentSinceMs > 15000 &&
+            now >= _nextLsWakeMs && _lsTries < 3 && !LegionSpaceWake.Running)
+        {
+            _lsTries++;
+            _nextLsWakeMs = now + 60000;
+            bool close = s.CloseLegionSpaceAfterWake && !_lsKeepOpen;
+            LegionSpaceWake.WakeAsync(s.LegionSpacePath, () => _gyrosStreaming, close);
+            _lsWokeThem = close;
         }
 
         if (!s.WakeGyrosWithLenovoDll || !_hid.IsOpen) return;
@@ -509,6 +533,11 @@ public sealed class Engine : IDisposable
             _nextWakeMs = now + 3000;
         }
     }
+
+    private volatile bool _gyrosStreaming;
+    private long _nextLsWakeMs;
+    private int _lsTries;
+    private bool _lsKeepOpen, _lsWokeThem;
 
     private void SendWake(int value)
     {
